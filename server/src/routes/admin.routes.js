@@ -1,19 +1,27 @@
 import { Router } from 'express'
+import {
+  addStore,
+  addUser,
+  getDashboard,
+  getUser,
+  listStores,
+  listUsers
+} from '../controllers/admin.controller.js'
 import { authenticate, authorize } from '../middleware/auth.js'
+import { validate, validateQuery } from '../middleware/validate.js'
+import { listStoresQuerySchema, listUsersQuerySchema } from '../validators/admin.js'
+import { createStoreSchema } from '../validators/store.js'
+import { createUserSchema } from '../validators/user.js'
 
 const router = Router()
 
 router.use(authenticate, authorize('ADMIN'))
 
-function pending(req, res) {
-  res.status(501).json({ message: 'Admin endpoints are not implemented yet' })
-}
-
-router.get('/dashboard', pending)
-router.get('/users', pending)
-router.post('/users', pending)
-router.get('/users/:id', pending)
-router.get('/stores', pending)
-router.post('/stores', pending)
+router.get('/dashboard', getDashboard)
+router.get('/users', validateQuery(listUsersQuerySchema), listUsers)
+router.post('/users', validate(createUserSchema), addUser)
+router.get('/users/:id', getUser)
+router.get('/stores', validateQuery(listStoresQuerySchema), listStores)
+router.post('/stores', validate(createStoreSchema), addStore)
 
 export default router
