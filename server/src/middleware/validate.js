@@ -11,7 +11,7 @@ function formatIssues(issues) {
   return errors
 }
 
-export function validate(schema) {
+export function                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   validate(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body)
 
@@ -39,6 +39,22 @@ export function validateQuery(schema) {
     }
 
     req.validatedQuery = result.data
+    next()
+  }
+}
+
+export function validateParams(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.params)
+
+    if (!result.success) {
+      return res.status(400).json({
+        message: 'Invalid path parameters',
+        errors: formatIssues(result.error.issues)
+      })
+    }
+
+    req.validatedParams = result.data
     next()
   }
 }

@@ -1,4 +1,5 @@
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const emailPattern =
+  /^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/
 
 function emailError(email) {
   return emailPattern.test(email.trim()) ? '' : 'Enter a valid email address'
@@ -26,7 +27,7 @@ export function validateSignup(values) {
   const address = values.address.trim()
   const emailMessage = emailError(values.email)
 
-  if (name.length < 5 || name.length > 40) {
+  if (name.length < 20 || name.length > 60) {
     errors.name = 'Name must be between 20 and 60 characters'
   }
 

@@ -13,7 +13,7 @@ export async function addUser(req, res) {
 }
 
 export async function getUser(req, res) {
-  res.json(await adminService.getUser(Number(req.params.id)))
+  res.json(await adminService.getUser(req.validatedParams.id))
 }
 
 export async function listStores(req, res) {

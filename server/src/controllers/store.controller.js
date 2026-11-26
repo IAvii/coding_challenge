@@ -5,6 +5,5 @@ export async function listStores(req, res) {
 }
 
 export async function saveRating(req, res) {
-  const storeId = Number(req.params.id)
-  res.json(await storeService.saveRating(req.user.id, storeId, req.body.value))
+  res.json(await storeService.saveRating(req.user.id, req.validatedParams.id, req.body.value))
 }
