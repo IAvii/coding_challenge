@@ -14,3 +14,10 @@ export const createStoreSchema = z.object({
   ownerPassword: passwordField,
   ownerAddress: addressField
 })
+
+export const storeListQuerySchema = z.object({
+  name: z.string().trim().optional(),
+  address: z.string().trim().optional(),
+  sortBy: z.enum(['name', 'address', 'rating']).default('name'),
+  order: z.enum(['asc', 'desc']).default('asc')
+})

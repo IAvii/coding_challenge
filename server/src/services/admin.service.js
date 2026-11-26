@@ -3,6 +3,7 @@ import AppError from '../utils/AppError.js'
 import { hashPassword } from '../utils/password.js'
 import { getSort, getTextFilter } from '../utils/query.js'
 import { averageRating } from '../utils/rating.js'
+import { sortStores } from '../utils/sort.js'
 
 const userInclude = {
   store: {
@@ -108,25 +109,7 @@ export async function listStores(query) {
     include: { ratings: { select: { value: true } } }
   })
 
-  const items = stores.map(toStore)
-  const direction = query.order === 'desc' ? -1 : 1
-
-  items.sort((left, right) => {
-    if (query.sortBy === 'rating') {
-      if (left.rating === null && right.rating === null) return 0
-      if (left.rating === null) return 1
-      if (right.rating === null) return -1
-      return (left.rating - right.rating) * direction
-    }
-
-    return (
-      String(left[query.sortBy]).localeCompare(String(right[query.sortBy]), undefined, {
-        sensitivity: 'base'
-      }) * direction
-    )
-  })
-
-  return { stores: items }
+  return { stores: sortStores(stores.map(toStore), query.sortBy, query.order) }
 }
 
 export async function createStore(input) {

@@ -1,14 +1,13 @@
 import { Router } from 'express'
+import { getDashboard } from '../controllers/owner.controller.js'
 import { authenticate, authorize } from '../middleware/auth.js'
+import { validateQuery } from '../middleware/validate.js'
+import { ownerDashboardQuerySchema } from '../validators/owner.js'
 
 const router = Router()
 
 router.use(authenticate, authorize('STORE_OWNER'))
 
-function pending(req, res) {
-  res.status(501).json({ message: 'Owner endpoints are not implemented yet' })
-}
-
-router.get('/dashboard', pending)
+router.get('/dashboard', validateQuery(ownerDashboardQuerySchema), getDashboard)
 
 export default router
