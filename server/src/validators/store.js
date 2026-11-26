@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { addressField, emailField, nameField, passwordField } from './auth.js'
+import { paginationFields } from './pagination.js'
 
 export const createStoreSchema = z.object({
   name: z
@@ -16,6 +17,7 @@ export const createStoreSchema = z.object({
 })
 
 export const storeListQuerySchema = z.object({
+  ...paginationFields,
   name: z.string().trim().optional(),
   address: z.string().trim().optional(),
   sortBy: z.enum(['name', 'address', 'rating']).default('name'),

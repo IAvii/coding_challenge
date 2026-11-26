@@ -3,6 +3,7 @@ import AppError from '../utils/AppError.js'
 import { hashPassword } from '../utils/password.js'
 import { getSort, getTextFilter } from '../utils/query.js'
 import { averageRating } from '../utils/rating.js'
+import { createPagination, getPagination, paginateItems } from '../utils/pagination.js'
 import { sortStores } from '../utils/sort.js'
 
 const userInclude = {
@@ -54,13 +55,23 @@ export async function listUsers(query) {
     role: query.role || undefined
   }
 
-  const users = await prisma.user.findMany({
-    where,
-    orderBy: getSort(query, ['name', 'email', 'address', 'role'], 'name'),
-    include: userInclude
-  })
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      orderBy: [
+        getSort(query, ['name', 'email', 'address', 'role'], 'name'),
+        { id: 'asc' }
+      ],
+      ...getPagination(query),
+      include: userInclude
+    }),
+    prisma.user.count({ where })
+  ])
 
-  return { users: users.map(toUser) }
+  return {
+    users: users.map(toUser),
+    pagination: createPagination(total, query.page, query.pageSize)
+  }
 }
 
 export async function getUser(id) {
@@ -109,7 +120,8 @@ export async function listStores(query) {
     include: { ratings: { select: { value: true } } }
   })
 
-  return { stores: sortStores(stores.map(toStore), query.sortBy, query.order) }
+  const result = paginateItems(sortStores(stores.map(toStore), query.sortBy, query.order), query)
+  return { stores: result.items, pagination: result.pagination }
 }
 
 export async function createStore(input) {

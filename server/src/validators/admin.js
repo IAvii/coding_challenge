@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { paginationFields } from './pagination.js'
 
 export const listUsersQuerySchema = z.object({
+  ...paginationFields,
   name: z.string().trim().optional(),
   email: z.string().trim().optional(),
   address: z.string().trim().optional(),
@@ -10,6 +12,7 @@ export const listUsersQuerySchema = z.object({
 })
 
 export const listStoresQuerySchema = z.object({
+  ...paginationFields,
   name: z.string().trim().optional(),
   email: z.string().trim().optional(),
   address: z.string().trim().optional(),

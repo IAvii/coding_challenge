@@ -4,5 +4,9 @@ export function averageRating(values) {
   }
 
   const total = values.reduce((sum, value) => sum + value, 0)
-  return Number((total / values.length).toFixed(1))
+  return formatAverageRating(total / values.length)
+}
+
+export function formatAverageRating(value) {
+  return value === null ? null : Number(value.toFixed(1))
 }

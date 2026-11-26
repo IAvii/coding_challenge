@@ -2,6 +2,7 @@ import prisma from '../lib/prisma.js'
 import AppError from '../utils/AppError.js'
 import { getTextFilter } from '../utils/query.js'
 import { averageRating } from '../utils/rating.js'
+import { paginateItems } from '../utils/pagination.js'
 import { sortStores } from '../utils/sort.js'
 
 export async function listStores(userId, query) {
@@ -27,7 +28,8 @@ export async function listStores(userId, query) {
     }
   })
 
-  return { stores: sortStores(items, query.sortBy, query.order) }
+  const result = paginateItems(sortStores(items, query.sortBy, query.order), query)
+  return { stores: result.items, pagination: result.pagination }
 }
 
 export async function saveRating(userId, storeId, value) {

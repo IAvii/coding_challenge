@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { getOwnerDashboard } from '../../api/owner.js'
+import Pagination from '../../components/Pagination.jsx'
 import SortHeader from '../../components/SortHeader.jsx'
 
 export default function OwnerDashboard() {
   const [sort, setSort] = useState({ sortBy: 'name', order: 'asc' })
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [dashboard, setDashboard] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -12,13 +15,14 @@ export default function OwnerDashboard() {
     setLoading(true)
     setError('')
 
-    getOwnerDashboard(sort)
+    getOwnerDashboard({ ...sort, page, pageSize })
       .then(setDashboard)
       .catch((err) => setError(err.response?.data?.message || 'Unable to load the dashboard'))
       .finally(() => setLoading(false))
-  }, [sort])
+  }, [sort, page, pageSize])
 
   function handleSort(field) {
+    setPage(1)
     setSort((current) => ({
       sortBy: field,
       order: current.sortBy === field && current.order === 'asc' ? 'desc' : 'asc'
@@ -105,6 +109,14 @@ export default function OwnerDashboard() {
       {dashboard.ratings.length === 0 && (
         <p className="mt-3 text-sm text-slate-500">No ratings yet.</p>
       )}
+      <Pagination
+        {...dashboard.pagination}
+        onPageChange={setPage}
+        onPageSizeChange={(value) => {
+          setPageSize(value)
+          setPage(1)
+        }}
+      />
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getStores } from '../api/stores.js'
+import Pagination from '../components/Pagination.jsx'
 import RatingControl from '../components/RatingControl.jsx'
 import SortHeader from '../components/SortHeader.jsx'
 import { cleanParams } from '../utils/params.js'
@@ -13,7 +14,10 @@ export default function StoreList() {
   const [filters, setFilters] = useState(emptyFilters)
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters)
   const [sort, setSort] = useState({ sortBy: 'name', order: 'asc' })
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [stores, setStores] = useState([])
+  const [pagination, setPagination] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
@@ -22,11 +26,14 @@ export default function StoreList() {
     setLoading(true)
     setError('')
 
-    getStores(cleanParams({ ...appliedFilters, ...sort }))
-      .then((data) => setStores(data.stores))
+    getStores(cleanParams({ ...appliedFilters, ...sort, page, pageSize }))
+      .then((data) => {
+        setStores(data.stores)
+        setPagination(data.pagination)
+      })
       .catch((err) => setError(err.response?.data?.message || 'Unable to load stores'))
       .finally(() => setLoading(false))
-  }, [appliedFilters, sort, reload])
+  }, [appliedFilters, sort, page, pageSize, reload])
 
   function handleFilterChange(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value })
@@ -34,15 +41,18 @@ export default function StoreList() {
 
   function handleFilterSubmit(event) {
     event.preventDefault()
+    setPage(1)
     setAppliedFilters({ ...filters })
   }
 
   function handleClear() {
     setFilters(emptyFilters)
     setAppliedFilters(emptyFilters)
+    setPage(1)
   }
 
   function handleSort(field) {
+    setPage(1)
     setSort((current) => ({
       sortBy: field,
       order: current.sortBy === field && current.order === 'asc' ? 'desc' : 'asc'
@@ -166,6 +176,16 @@ export default function StoreList() {
           </div>
           {stores.length === 0 && (
             <p className="mt-3 text-sm text-slate-500">No stores match this search.</p>
+          )}
+          {pagination && (
+            <Pagination
+              {...pagination}
+              onPageChange={setPage}
+              onPageSizeChange={(value) => {
+                setPageSize(value)
+                setPage(1)
+              }}
+            />
           )}
         </>
       )}
