@@ -26,7 +26,7 @@ export function validateSignup(values) {
   const address = values.address.trim()
   const emailMessage = emailError(values.email)
 
-  if (name.length < 20 || name.length > 60) {
+  if (name.length < 5 || name.length > 40) {
     errors.name = 'Name must be between 20 and 60 characters'
   }
 

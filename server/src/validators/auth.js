@@ -3,8 +3,8 @@ import { z } from 'zod'
 export const nameField = z
   .string()
   .trim()
-  .min(20, 'Name must be at least 20 characters')
-  .max(60, 'Name must be at most 60 characters')
+  .min(5, 'Name must be at least 5 characters')
+  .max(40, 'Name must be at most 40 characters')
 
 export const emailField = z
   .string()
